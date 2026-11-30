@@ -156,6 +156,11 @@ export function createNineGridCover(opts: NineGridCoverOptions): NineGridCoverHa
   fig.style.aspectRatio = '1000 / 928';
   fig.setAttribute('aria-label', opts.caption);
 
+  // Separate 2D backing mat outside preserve-3d so it NEVER intersects/z-fights tilted 3D tiles!
+  const seamMat = document.createElement('div');
+  seamMat.className = 'ng-seam-mat';
+  seamMat.setAttribute('aria-hidden', 'true');
+
   const board = document.createElement('div');
   board.className = 'ng-board';
 
@@ -175,11 +180,13 @@ export function createNineGridCover(opts: NineGridCoverOptions): NineGridCoverHa
 
   const updateToolbarState = () => {
     const anyFlipped = tiles.some((t) => t.flipped);
+    const active = hoveredIdx >= 0 || anyFlipped || scattered;
     flipAllBtn.textContent = anyFlipped ? '复位' : '全翻';
     scatterBtn.textContent = scattered ? '合拢' : '散开';
     scatterBtn.classList.toggle('is-on', scattered);
     board.classList.toggle('is-scattered', scattered);
-    board.classList.toggle('is-active', hoveredIdx >= 0 || anyFlipped || scattered);
+    board.classList.toggle('is-active', active);
+    seamMat.classList.toggle('is-hidden', active);
   };
 
   BTW_TILES.forEach((meta, idx) => {
@@ -358,6 +365,7 @@ export function createNineGridCover(opts: NineGridCoverOptions): NineGridCoverHa
   bar.addEventListener('pointerenter', () => opts.cursor.setLabel('[九宫格控制]'));
   bar.addEventListener('pointerleave', () => opts.cursor.setLabel('[滚轮 / 拖拽浏览]'));
 
+  fig.appendChild(seamMat);
   fig.appendChild(board);
   fig.appendChild(bar);
 
@@ -391,12 +399,12 @@ export function createNineGridCover(opts: NineGridCoverOptions): NineGridCoverHa
       const tile = tiles[i];
       const { row, col } = tile.meta;
 
-      // Subtle staggered autonomous float so the 9 tiles feel alive even at rest
-      const breathAmp = scattered ? 4.4 : 1.7;
-      const breathTilt = scattered ? 2.4 : 0.65;
-      const breathX = Math.cos(tSec * 0.85 + tile.phase) * (scattered ? 2.6 : 0.7);
+      // Subtle staggered autonomous float (always positive Z so tiles never clip behind backdrop)
+      const breathAmp = scattered ? 4.2 : 1.4;
+      const breathTilt = scattered ? 2.2 : 0.45;
+      const breathX = Math.cos(tSec * 0.85 + tile.phase) * (scattered ? 2.4 : 0.55);
       const breathY = Math.sin(tSec * 1.15 + tile.phase) * breathAmp;
-      const breathZ = Math.sin(tSec * 0.95 + tile.phase * 1.3) * (scattered ? 14 : 4);
+      const breathZ = (Math.sin(tSec * 0.95 + tile.phase * 1.3) * 0.5 + 0.5) * (scattered ? 18 : 5) + 2;
       const breathRx = Math.sin(tSec * 0.78 + tile.phase) * breathTilt;
       const breathRy = Math.cos(tSec * 0.68 + tile.phase) * breathTilt;
 

@@ -620,8 +620,24 @@ html.tape-dragging .vhs-canvas {
   transform: none;
 }
 
+.ng-seam-mat {
+  position: absolute;
+  inset: 8px;
+  background: #ecebe6;
+  opacity: 0.88;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ng-seam-mat.is-hidden {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
 .ng-board {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: grid;
@@ -631,28 +647,6 @@ html.tape-dragging .vhs-canvas {
   padding: 0;
   perspective: 1150px;
   transform-style: preserve-3d;
-}
-
-/* Crisp original ivory white grid mat at rest -> fades to deep obsidian void as tiles detach & float! */
-.ng-board::before {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  background: #f2f1ec;
-  opacity: 0.9;
-  pointer-events: none;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 0;
-}
-
-.ng-board.is-active::before {
-  opacity: 0.08;
-  transform: scale(0.975);
-}
-
-.ng-board.is-scattered::before {
-  opacity: 0;
-  transform: scale(0.92);
 }
 
 .ng-tile {
@@ -717,6 +711,7 @@ html.tape-dragging .vhs-canvas {
 
 .ng-face-front {
   background: #ecebe6;
+  transform: translateZ(0.6px);
 }
 
 .ng-face-front img {
@@ -760,7 +755,7 @@ html.tape-dragging .vhs-canvas {
 }
 
 .ng-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(0.6px);
   background:
     radial-gradient(circle at 20% 15%, rgba(89, 199, 191, 0.22), transparent 62%),
     linear-gradient(155deg, #14191b 0%, #0b0d0f 100%);
