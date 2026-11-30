@@ -63,7 +63,6 @@ export class Chrome {
   private tributeListEl: HTMLDivElement;
   private counterEl: HTMLSpanElement;
   private clockEl: HTMLSpanElement;
-  private bwBtn: HTMLButtonElement;
   private audioBtn: HTMLButtonElement;
   private vuBars: HTMLElement[] = [];
   private navLinks: Map<string, HTMLAnchorElement> = new Map();
@@ -73,7 +72,6 @@ export class Chrome {
   private vuRafId = 0;
   private vuWasActive = false;
   private toastTimer = 0;
-  private isBw = false;
   private tributes: TributeEntry[] = [];
 
   constructor(vhsContainer: HTMLElement, private callbacks: ChromeCallbacks) {
@@ -144,14 +142,12 @@ export class Chrome {
     this.footer.innerHTML = `
       <span class="vhs-clock" aria-label="香港与北京时间"></span>
       <div class="vhs-controls-left">
-        <button type="button" class="vhs-bw vhs-link" aria-pressed="false">黑白 [关]</button>
         <button type="button" class="vhs-audio-btn vhs-link" aria-pressed="false">
           <span class="vhs-audio-label">音景 [关]</span>
           <span class="vhs-vu" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         </button>
       </div>
       <div class="vhs-controls-right">
-        <span class="vhs-source">音源: 模拟磁带</span>
         <button type="button" class="vhs-link" data-tribute="open">纪念册</button>
       </div>
     `;
@@ -224,7 +220,6 @@ export class Chrome {
 
     this.counterEl = this.header.querySelector('.vhs-counter') as HTMLSpanElement;
     this.clockEl = this.footer.querySelector('.vhs-clock') as HTMLSpanElement;
-    this.bwBtn = this.footer.querySelector('.vhs-bw') as HTMLButtonElement;
     this.audioBtn = this.footer.querySelector('.vhs-audio-btn') as HTMLButtonElement;
     this.vuBars = Array.from(this.footer.querySelectorAll('.vhs-vu span'));
     this.loaderCount = this.loader.querySelector('.vhs-loader-count') as HTMLSpanElement;
@@ -245,13 +240,6 @@ export class Chrome {
       bar.querySelectorAll('[data-tribute="open"]').forEach((btn) => {
         btn.addEventListener('click', () => this.openTribute());
       });
-    });
-
-    this.bwBtn.addEventListener('click', () => {
-      this.isBw = !this.isBw;
-      document.documentElement.classList.toggle('bw', this.isBw);
-      this.bwBtn.setAttribute('aria-pressed', String(this.isBw));
-      this.bwBtn.textContent = this.isBw ? '黑白 [开]' : '黑白 [关]';
     });
 
     this.audioBtn.addEventListener('click', () => {

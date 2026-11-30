@@ -263,7 +263,7 @@
   right: 0;
   bottom: 0;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: calc(14 * var(--u));
 }
@@ -646,7 +646,6 @@
   .vhs-logo-full,
   .vhs-logo-rule,
   .vhs-logo-meta,
-  .vhs-source,
   .cursor-caption {
     display: none !important;
   }
