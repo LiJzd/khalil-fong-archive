@@ -13,6 +13,7 @@ import './styles/chrome.css';
 import './styles/pages.css';
 
 import { ALBUMS, getAlbumBySlug } from './data/albums';
+import { audioDeck } from './utils/audioDeck';
 import { routeToUrl, urlToRoute } from './utils/baseUrl';
 import { getGpuProfile } from './utils/gpuTier';
 import { createCrtGlassDataUrl } from './utils/crtGlass';
@@ -339,6 +340,10 @@ class KhalilArchiveApp {
           cursor: this.cursor,
           onNavigate: (next) => this.navigate(next),
         });
+        // If background music is ON and user moved into a different album, auto-switch to its flagship track
+        if (audioDeck.isBgMusicEnabled() && audioDeck.getState().albumSlug !== album.slug) {
+          audioDeck.switchToAlbumFeatured(album);
+        }
         onProgress?.(1);
         return;
       }

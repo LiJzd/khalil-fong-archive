@@ -126,7 +126,7 @@ export const ALBUMS: AlbumData[] = [
     headline: '在旧胶片光影里，写尽人间万种爱恋',
     summary:
       '第二张专辑《爱爱爱》让更多人记住了方大同的名字。同名主打《爱爱爱》以精巧复古的节拍探讨爱的各种形态，《苏丽珍》致敬电影《花样年华》，与薛凯琪对唱的《四人游》则成为华语合唱史上最灵动克制的青春记忆。',
-    featuredSong: '爱爱爱',
+    featuredSong: '四人游',
     lyricQuote: '「有一天翻开辞海找不到爱，花不开，树不摆，还是更畅快，我爱故我在。」',
     coverImg: '/albums/this-love.jpg',
     tracks: getTracks('this-love'),
@@ -248,7 +248,7 @@ export const ALBUMS: AlbumData[] = [
     headline: '一轮永不落下的橙月，照亮最温柔的黄金年代',
     summary:
       '如果只用一张唱片定义方大同的浪漫气质，无数乐迷会毫不犹豫地选出《橙月 Orange Moon》。暖金色的柔焦光晕里，收录了《Singalongsong》《小小虫》《1234567》《黑白》《如果爱》《三人游》《每个人都会》——几乎首首皆是传世金曲。',
-    featuredSong: '三人游',
+    featuredSong: '黑白',
     lyricQuote: '「一人留，两人疚，三人游，悄悄的远远的或许舍不得。」',
     coverImg: '/albums/orange-moon.jpg',
     tracks: getTracks('orange-moon'),
@@ -359,7 +359,7 @@ export const ALBUMS: AlbumData[] = [
     headline: '回到 15 岁拿起第一把吉他的那个午后',
     summary:
       '经历高强度工作与气胸休养后，方大同交出了极具突破性的《15》。专辑以他 15 岁开始学吉他为题，大幅强化蓝调摇滚与现场乐队编制——《Gotta Make A Change》的粗粝、《因为你》的灵动、《昙花》的禅意与压轴七分钟史诗《好不容易》，构成了他最具生命张力的篇章。',
-    featuredSong: '好不容易',
+    featuredSong: '因为你',
     lyricQuote: '「因为爱的只有你，我已换了自己，我意识到好不容易，好不容易，好不容易爱到你。」',
     coverImg: '/albums/15.jpg',
     tracks: getTracks('15'),
@@ -419,7 +419,7 @@ export const ALBUMS: AlbumData[] = [
     headline: '向过往黄金年代借一点光，照见未来的路',
     summary:
       '《回到未来 Back to Wonderland》呼应五年前的《未来》，也是方大同在华纳时期的最后一张全创作录音室大碟。既有俏皮复古的《BB88》、轻快如风的《爱立刻》，也有诗意入骨的《千纸鹤》与温暖沉静的《关于爱的定义》。',
-    featuredSong: '千纸鹤',
+    featuredSong: '麦恩莉',
     lyricQuote: '「千纸鹤，故事还温热，随性的我们唱起歌，我走过牧笛声轻吹着，那爱情走到这，微笑不争了。」',
     coverImg: '/albums/back-to-wonderland.jpg',
     tracks: getTracks('back-to-wonderland'),
@@ -537,7 +537,7 @@ export const ALBUMS: AlbumData[] = [
     headline: '十一年音乐西行，黑金双碟加冕金曲歌王',
     summary:
       '2016 年，方大同创立独立音乐厂牌「赋音乐 FU MUSIC」，倾尽十一年积淀推出双碟 21 首鸿篇巨制《JTW 西游记》。黑碟前卫实验（《悟空》《Flow》《很不低调》），金碟回归经典温暖（《无所谓》《味道》《听》），最终在 2017 年第 28 届台湾金曲奖一举摘下最佳国语男歌手桂冠。',
-    featuredSong: '悟空',
+    featuredSong: '放不过自己',
     lyricQuote: '「我们遇见，也不管你说什么语言，没有局限，歌声漫延，我用音乐来谈天。」',
     coverImg: '/albums/jtw.jpg',
     tracks: getTracks('jtw'),
@@ -656,4 +656,28 @@ export const ALBUMS: AlbumData[] = [
 
 export function getAlbumBySlug(slug: string): AlbumData | undefined {
   return ALBUMS.find((a) => a.slug === slug);
+}
+
+const FEATURED_TRACK_ALIASES: Record<string, string[]> = {
+  'soulboy': ['春風吹', '春风吹'],
+  'this-love': ['四人遊', '四人游'],
+  'wonderland': ['love song'],
+  'orange-moon': ['黑白'],
+  'timeless': ['紅豆', '红豆'],
+  '15': ['因為你', '因为你'],
+  'back-to-wonderland': ['麥恩莉', '麦恩莉'],
+  'dangerous-world': ['特別的人', '特别的人'],
+  'jtw': ['放不過自己', '放不过自己'],
+  'the-dreamer': ['才二十三'],
+};
+
+/**
+ * Single source of truth resolving each album's user-chosen flagship track.
+ */
+export function getFeaturedTrack(album: AlbumData): AlbumTrack | undefined {
+  const keys = FEATURED_TRACK_ALIASES[album.slug] ?? [album.featuredSong];
+  const hit = album.tracks.find((t) =>
+    keys.some((k) => t.name.toLowerCase().includes(k.toLowerCase()))
+  );
+  return hit ?? album.tracks.find((t) => Boolean(t.previewUrl)) ?? album.tracks[0];
 }

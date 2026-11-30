@@ -1,4 +1,4 @@
-import { getAlbumBySlug, type AlbumData, type AlbumTrack } from '../data/albums';
+import { getAlbumBySlug, getFeaturedTrack, type AlbumData, type AlbumTrack } from '../data/albums';
 import {
   getDefaultPreviewOffset,
   getTrackLyrics,
@@ -137,24 +137,7 @@ export class AlbumPage {
   }
 
   private findFeaturedTrack(): AlbumTrack | undefined {
-    const a = this.opts.album;
-    const aliasMap: Record<string, string[]> = {
-      'soulboy': ['春風吹', '春风吹'],
-      'this-love': ['愛愛愛', '爱爱爱'],
-      'wonderland': ['love song'],
-      'orange-moon': ['三人遊', '三人游'],
-      'timeless': ['紅豆', '红豆'],
-      '15': ['好不容易'],
-      'back-to-wonderland': ['千紙鶴', '千纸鹤'],
-      'dangerous-world': ['特別的人', '特别的人'],
-      'jtw': ['悟空'],
-      'the-dreamer': ['才二十三'],
-    };
-    const keys = aliasMap[a.slug] ?? [a.featuredSong];
-    const hit = a.tracks.find((t) =>
-      keys.some((k) => t.name.toLowerCase().includes(k.toLowerCase()))
-    );
-    return hit ?? a.tracks.find((t) => Boolean(t.previewUrl)) ?? a.tracks[0];
+    return getFeaturedTrack(this.opts.album);
   }
 
   private buildSlides(): void {

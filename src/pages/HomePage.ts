@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ALBUMS, type AlbumData, type AlbumTrack } from '../data/albums';
+import { ALBUMS, getFeaturedTrack, type AlbumData, type AlbumTrack } from '../data/albums';
 import {
   createAudiophileVinylGeometry,
   createAudiophileVinylMaterial,
@@ -172,6 +172,7 @@ export class HomePage {
   private smoothPointer = new THREE.Vector2(0, 0);
 
   private wheelSnapTimer = 0;
+  private autoPlayTimer = 0;
   private lastWheelClickIdx = 0;
   private lastHoverCheckMs = 0;
   private cachedCanvasRect: DOMRect | null = null;
@@ -348,6 +349,7 @@ export class HomePage {
     this.hibernated = true;
     this.pauseRendering();
     window.clearTimeout(this.wheelSnapTimer);
+    window.clearTimeout(this.autoPlayTimer);
     this.isDragging = false;
     this.hoverActive = false;
     this.isLaunching = false;
@@ -386,6 +388,7 @@ export class HomePage {
     this.renderPanel(ALBUMS[this.activeIndex], 1);
     this.syncRailActive();
     this.resize();
+    this.scheduleAutoPlayForActiveAlbum(260);
 
     this.entranceStartMs = performance.now();
     this.lastFrameMs = this.entranceStartMs;
@@ -543,23 +546,7 @@ export class HomePage {
   }
 
   private findFeaturedTrack(album: AlbumData): AlbumTrack | undefined {
-    const aliasMap: Record<string, string[]> = {
-      'soulboy': ['春風吹', '春风吹'],
-      'this-love': ['愛愛愛', '爱爱爱'],
-      'wonderland': ['love song'],
-      'orange-moon': ['三人遊', '三人游'],
-      'timeless': ['紅豆', '红豆'],
-      '15': ['好不容易'],
-      'back-to-wonderland': ['千紙鶴', '千纸鹤'],
-      'dangerous-world': ['特別的人', '特别的人'],
-      'jtw': ['悟空'],
-      'the-dreamer': ['才二十三'],
-    };
-    const keys = aliasMap[album.slug] ?? [album.featuredSong];
-    const hit = album.tracks.find((t) =>
-      keys.some((k) => t.name.toLowerCase().includes(k.toLowerCase()))
-    );
-    return hit ?? album.tracks.find((t) => Boolean(t.previewUrl)) ?? album.tracks[0];
+    return getFeaturedTrack(album);
   }
 
   /**
@@ -702,6 +689,7 @@ export class HomePage {
         const flingSlots = Math.max(-3, Math.min(3, Math.round(this.springVel * 0.14)));
         this.targetIndex = Math.round(this.currentFloat) + flingSlots;
         this.syncActiveAlbum();
+        this.scheduleAutoPlayForActiveAlbum(180);
       } else {
         const hit = this.pickVinyl(e);
         if (hit) {
@@ -871,7 +859,27 @@ export class HomePage {
       }
       this.syncRailActive();
       this.opts.onIndexChange(this.activeIndex);
+      this.scheduleAutoPlayForActiveAlbum(200);
     }
+  }
+
+  /**
+   * When background music is ON, smoothly switches playback to the active album's flagship track
+   * once scrolling/dragging settles (debounced so rapid wheel flicks never stall audio or network).
+   */
+  private scheduleAutoPlayForActiveAlbum(delayMs = 200): void {
+    window.clearTimeout(this.autoPlayTimer);
+    if (this.disposed || this.hibernated || this.isLaunching) return;
+    if (!audioDeck.isBgMusicEnabled()) return;
+
+    this.autoPlayTimer = window.setTimeout(() => {
+      if (this.disposed || this.hibernated || this.isLaunching || this.isDragging) return;
+      if (!audioDeck.isBgMusicEnabled()) return;
+      const album = ALBUMS[this.activeIndex];
+      if (album) {
+        audioDeck.switchToAlbumFeatured(album);
+      }
+    }, delayMs);
   }
 
   private openActiveAlbum(): void {
@@ -893,6 +901,7 @@ export class HomePage {
     if (!rig) return undefined;
 
     this.isLaunching = true;
+    window.clearTimeout(this.autoPlayTimer);
     this.launchDiscHandedOff = false;
     this.launchStartTime = performance.now();
     this.launchAlbumSlug = rig.album.slug;
@@ -1159,6 +1168,7 @@ export class HomePage {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
     window.clearTimeout(this.wheelSnapTimer);
+    window.clearTimeout(this.autoPlayTimer);
     this.resizeObserver.disconnect();
     this.cleanupListeners();
     this.unsubscribeAudio();

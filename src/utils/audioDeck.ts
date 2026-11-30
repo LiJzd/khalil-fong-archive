@@ -8,7 +8,7 @@
  * - Ends cleanly after a 30s track preview finishes (never auto-restarts unwanted audio).
  */
 
-import { ALBUMS, getAlbumBySlug } from '../data/albums';
+import { ALBUMS, getAlbumBySlug, getFeaturedTrack, type AlbumData } from '../data/albums';
 
 export interface PlayingState {
   active: boolean;
@@ -49,6 +49,7 @@ export class SoulAudioDeck {
   private chordTimer = 0;
   private chordIdx = 0;
   private rhodesStartMs = 0;
+  private bgMusicEnabled = false;
   private listeners = new Set<Listener>();
 
   private state: PlayingState = {
@@ -66,9 +67,19 @@ export class SoulAudioDeck {
     this.audioEl.volume = 0.85;
 
     this.audioEl.addEventListener('ended', () => {
-      // Stop cleanly when 30s preview finishes — never auto-loop or overlap
       if (this.state.active && this.state.mode === 'preview') {
-        this.stop();
+        if (this.bgMusicEnabled) {
+          const myGen = this.gen;
+          this.audioEl.currentTime = 0;
+          const p = this.audioEl.play();
+          if (p) {
+            p.catch(() => {
+              if (myGen === this.gen) this.stop();
+            });
+          }
+        } else {
+          this.stop();
+        }
       }
     });
 
@@ -112,6 +123,10 @@ export class SoulAudioDeck {
 
   public getState(): PlayingState {
     return { ...this.state };
+  }
+
+  public isBgMusicEnabled(): boolean {
+    return this.bgMusicEnabled;
   }
 
   /**
@@ -158,6 +173,7 @@ export class SoulAudioDeck {
 
   public stop(): void {
     this.gen++;
+    this.bgMusicEnabled = false;
     this.silenceAllHardware();
     this.state = {
       ...this.state,
@@ -172,21 +188,23 @@ export class SoulAudioDeck {
     albumSlug: string,
     albumTitle: string,
     trackName: string,
-    previewUrl?: string
+    previewUrl?: string,
+    forcePlay = false
   ): void {
-    // Toggle pause if clicking the exact track currently playing
-    if (
+    const isSameTrack =
       this.state.active &&
       this.state.mode === 'preview' &&
       this.state.albumSlug === albumSlug &&
-      this.state.trackName === trackName
-    ) {
-      this.stop();
+      this.state.trackName === trackName;
+
+    if (isSameTrack) {
+      if (!forcePlay) this.stop();
       return;
     }
 
     // Increment generation FIRST so any in-flight play() promise from an older track is invalidated
     const myGen = ++this.gen;
+    this.bgMusicEnabled = true;
     this.silenceAllHardware();
 
     if (!previewUrl) {
@@ -219,14 +237,45 @@ export class SoulAudioDeck {
     }
   }
 
-  public toggleAmbient(albumSlug: string, albumTitle: string): void {
-    if (this.state.active) {
-      this.stop();
-    } else {
-      const myGen = ++this.gen;
-      this.silenceAllHardware();
-      this.startRhodesLoopInternal(myGen, albumSlug, albumTitle, `${albumTitle} · Rhodes 音景`);
+  /**
+   * Automatically switches playback to an album's flagship track whenever background music is enabled.
+   */
+  public switchToAlbumFeatured(album: AlbumData): void {
+    if (!this.bgMusicEnabled) return;
+    const featured = getFeaturedTrack(album);
+    if (featured && featured.previewUrl) {
+      this.playTrackPreview(album.slug, album.title, featured.name, featured.previewUrl, true);
+      return;
     }
+    if (
+      this.state.active &&
+      this.state.mode === 'rhodes' &&
+      this.state.albumSlug === album.slug
+    ) {
+      return;
+    }
+    const myGen = ++this.gen;
+    this.silenceAllHardware();
+    this.startRhodesLoopInternal(myGen, album.slug, album.title, `${album.title} · Rhodes 音景`);
+  }
+
+  public toggleAmbient(albumSlug: string, albumTitle: string): void {
+    if (this.state.active || this.bgMusicEnabled) {
+      this.stop();
+      return;
+    }
+    this.bgMusicEnabled = true;
+    const album = getAlbumBySlug(albumSlug);
+    if (album) {
+      const featured = getFeaturedTrack(album);
+      if (featured && featured.previewUrl) {
+        this.playTrackPreview(album.slug, album.title, featured.name, featured.previewUrl, true);
+        return;
+      }
+    }
+    const myGen = ++this.gen;
+    this.silenceAllHardware();
+    this.startRhodesLoopInternal(myGen, albumSlug, albumTitle, `${albumTitle} · Rhodes 音景`);
   }
 
   public startRhodesLoop(albumSlug: string, albumTitle: string, label: string): void {
@@ -239,6 +288,7 @@ export class SoulAudioDeck {
       return;
     }
     const myGen = ++this.gen;
+    this.bgMusicEnabled = true;
     this.silenceAllHardware();
     this.startRhodesLoopInternal(myGen, albumSlug, albumTitle, label);
   }
@@ -439,6 +489,7 @@ export class SoulAudioDeck {
     const album = getAlbumBySlug(albumSlug) ?? ALBUMS[0];
     const targetTrack =
       album.tracks.find((t) => t.name === this.state.trackName) ??
+      getFeaturedTrack(album) ??
       album.tracks.find((t) => Boolean(t.previewUrl)) ??
       album.tracks[0];
     if (targetTrack) {
