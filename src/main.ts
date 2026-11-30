@@ -137,6 +137,15 @@ class KhalilArchiveApp {
     this.chrome.finishLoader();
     this.initialBootDone = true;
 
+    // Default-ON background music: immediately plays (or arms on first gesture) the initial album's flagship track
+    const initialSlug = initialPath.startsWith('/album/')
+      ? initialPath.slice('/album/'.length)
+      : ALBUMS[this.lastHomeIndex]?.slug ?? 'soulboy';
+    const initialAlbum = getAlbumBySlug(initialSlug) ?? ALBUMS[0];
+    if (initialAlbum && audioDeck.isBgMusicEnabled()) {
+      audioDeck.switchToAlbumFeatured(initialAlbum);
+    }
+
     // Pre-compile the 3D PBR turntable shaders during idle time AFTER HomePage's entrance finishes (zero boot hitch!)
     window.setTimeout(() => {
       const idleCb = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;

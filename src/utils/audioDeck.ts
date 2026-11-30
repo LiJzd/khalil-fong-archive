@@ -49,7 +49,13 @@ export class SoulAudioDeck {
   private chordTimer = 0;
   private chordIdx = 0;
   private rhodesStartMs = 0;
-  private bgMusicEnabled = false;
+  private bgMusicEnabled = true;
+  private pendingAutoPlay: {
+    albumSlug: string;
+    albumTitle: string;
+    trackName: string;
+    previewUrl?: string;
+  } | null = null;
   private listeners = new Set<Listener>();
 
   private state: PlayingState = {
@@ -83,14 +89,36 @@ export class SoulAudioDeck {
       }
     });
 
-    // Silently pre-unlock AudioContext on first user gesture so needle-drop sound NEVER stalls a 3D frame!
-    const unlockOnce = () => {
+    // Unlock Web Audio & resume default-ON background music on the very first user gesture if browser blocked autoplay
+    const unlockGesture = (e: Event) => {
       this.ensureContext();
-      window.removeEventListener('pointerdown', unlockOnce);
-      window.removeEventListener('keydown', unlockOnce);
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('.vhs-audio-btn')) {
+        // User explicitly clicked the audio toggle button itself — let toggleAmbient handle it
+        return;
+      }
+      if (this.pendingAutoPlay && this.bgMusicEnabled && !this.state.active) {
+        const pending = this.pendingAutoPlay;
+        this.pendingAutoPlay = null;
+        this.playTrackPreview(
+          pending.albumSlug,
+          pending.albumTitle,
+          pending.trackName,
+          pending.previewUrl,
+          true
+        );
+      }
+      if (!this.pendingAutoPlay) {
+        window.removeEventListener('pointerdown', unlockGesture);
+        window.removeEventListener('keydown', unlockGesture);
+        window.removeEventListener('wheel', unlockGesture);
+        window.removeEventListener('touchstart', unlockGesture);
+      }
     };
-    window.addEventListener('pointerdown', unlockOnce, { passive: true });
-    window.addEventListener('keydown', unlockOnce, { passive: true });
+    window.addEventListener('pointerdown', unlockGesture, { passive: true });
+    window.addEventListener('keydown', unlockGesture, { passive: true });
+    window.addEventListener('wheel', unlockGesture, { passive: true });
+    window.addEventListener('touchstart', unlockGesture, { passive: true });
   }
 
   private ensureContext(): AudioContext | null {
@@ -174,6 +202,7 @@ export class SoulAudioDeck {
   public stop(): void {
     this.gen++;
     this.bgMusicEnabled = false;
+    this.pendingAutoPlay = null;
     this.silenceAllHardware();
     this.state = {
       ...this.state,
@@ -205,6 +234,7 @@ export class SoulAudioDeck {
     // Increment generation FIRST so any in-flight play() promise from an older track is invalidated
     const myGen = ++this.gen;
     this.bgMusicEnabled = true;
+    this.pendingAutoPlay = null;
     this.silenceAllHardware();
 
     if (!previewUrl) {
@@ -231,7 +261,18 @@ export class SoulAudioDeck {
         // Ignore AbortError caused by user quickly switching to another song
         if (myGen !== this.gen) return;
         if (err && err.name === 'AbortError') return;
-        // Fallback cleanly to Rhodes soundscape ONLY if this generation is still active
+        // Browser autoplay gate before first user gesture: keep bgMusicEnabled=true and arm instant start on first gesture!
+        if (err && err.name === 'NotAllowedError') {
+          this.pendingAutoPlay = { albumSlug, albumTitle, trackName, previewUrl };
+          this.state = {
+            ...this.state,
+            active: false,
+            mode: 'idle',
+          };
+          this.emit();
+          return;
+        }
+        // Fallback cleanly to Rhodes soundscape ONLY for genuine media load errors
         this.startRhodesLoopInternal(myGen, albumSlug, albumTitle, `${trackName} · Rhodes 音景`);
       });
     }

@@ -250,8 +250,9 @@ export class Chrome {
 
     audioDeck.subscribe((st) => {
       const labelEl = this.audioBtn.querySelector('.vhs-audio-label') as HTMLSpanElement;
-      this.audioBtn.setAttribute('aria-pressed', String(st.active));
-      labelEl.textContent = st.active ? '音景 [开]' : '音景 [关]';
+      const bgOn = st.active || audioDeck.isBgMusicEnabled();
+      this.audioBtn.setAttribute('aria-pressed', String(bgOn));
+      labelEl.textContent = bgOn ? '音景 [开]' : '音景 [关]';
 
       if (st.active) {
         const alb = getAlbumBySlug(st.albumSlug) ?? ALBUMS[0];
