@@ -1,0 +1,59 @@
+:root {
+  --bg: #101010;
+  --bezel: #050505;
+  --brand: #e84828;
+  --amber: #f28a2e;
+  --light: #fcf8ef;
+  --gray-100: #e7e2da;
+  --gray-200: #b2aeab;
+  --label: rgba(255, 255, 255, 0.76);
+
+  --font-mono: 'IBM Plex Mono', 'Noto Serif SC', ui-monospace, monospace;
+  --font-display: 'Noto Serif SC', 'Instrument Serif', 'Songti SC', 'STSong', Georgia, serif;
+  --font-latin: 'Instrument Serif', Georgia, serif;
+  --font-bit: 'Silkscreen', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bezel);
+  color: #ece9e1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid rgba(252, 231, 28, 0.85);
+  outline-offset: 4px;
+}
