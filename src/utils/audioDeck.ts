@@ -160,7 +160,7 @@ export class SoulAudioDeck {
   /**
    * Hard-stops BOTH HTMLAudioElement and ALL Web Audio Rhodes oscillators/timers immediately.
    */
-  private silenceAllHardware(): void {
+  private silenceAllHardware(clearSrc = true): void {
     // 1. Kill Rhodes timer & every running oscillator immediately
     if (this.chordTimer) {
       window.clearInterval(this.chordTimer);
@@ -188,12 +188,14 @@ export class SoulAudioDeck {
     });
     this.activeNodes.clear();
 
-    // 2. Hard-stop HTMLAudioElement
+    // 2. Hard-stop HTMLAudioElement (avoid removeAttribute('src')+load() race when immediately swapping to a new track!)
     try {
       this.audioEl.pause();
-      this.audioEl.currentTime = 0;
-      this.audioEl.removeAttribute('src');
-      this.audioEl.load();
+      if (clearSrc) {
+        this.audioEl.currentTime = 0;
+        this.audioEl.removeAttribute('src');
+        this.audioEl.load();
+      }
     } catch {
       // ignore abort
     }
@@ -235,7 +237,7 @@ export class SoulAudioDeck {
     const myGen = ++this.gen;
     this.bgMusicEnabled = true;
     this.pendingAutoPlay = null;
-    this.silenceAllHardware();
+    this.silenceAllHardware(!previewUrl);
 
     if (!previewUrl) {
       this.startRhodesLoopInternal(myGen, albumSlug, albumTitle, `${trackName} · Rhodes 音景`);
