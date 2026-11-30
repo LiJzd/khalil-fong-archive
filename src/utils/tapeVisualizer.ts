@@ -1639,15 +1639,25 @@ export function createLyricPosterCanvas(
   ctx.textBaseline = 'middle';
   ctx.fillText('LYRIC ARCHIVE · 词句手稿', 166, 86);
 
-  // Main poetic Chinese lyric lines
+  // Main poetic Chinese lyric lines (uniform auto-fit so long verbatim lines never clip the frame)
   const lines = lyric.split('\n').filter(Boolean);
-  const lineHeight = 84;
+  const maxInnerWidth = width - 168;
+  let fontSize = Math.round(50 * (width / 960));
+  ctx.font = `600 ${fontSize}px "Noto Serif SC", Georgia, serif`;
+  let widest = 0;
+  for (const ln of lines) {
+    widest = Math.max(widest, ctx.measureText(ln).width);
+  }
+  if (widest > maxInnerWidth && widest > 0) {
+    fontSize = Math.max(28, Math.floor(fontSize * (maxInnerWidth / widest)));
+    ctx.font = `600 ${fontSize}px "Noto Serif SC", Georgia, serif`;
+  }
+  const lineHeight = Math.round(fontSize * 1.68);
   const startY = height * 0.5 - ((lines.length - 1) * lineHeight) / 2;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f6f4ec';
-  ctx.font = '600 50px "Noto Serif SC", Georgia, serif';
   lines.forEach((ln, idx) => {
-    ctx.fillText(ln, width / 2, startY + idx * lineHeight);
+    ctx.fillText(ln, width / 2, startY + idx * lineHeight, maxInnerWidth);
   });
 
   // Song signature footer

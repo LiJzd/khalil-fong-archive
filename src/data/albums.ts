@@ -55,7 +55,7 @@ export const ALBUMS: AlbumData[] = [
     genreLine: 'NEO-SOUL · 华语灵魂乐破晓之作',
     honors: ['叱咤乐坛生力军男歌手银奖', 'IFPI 香港唱片销量大奖新人'],
     accent: '#d9b566',
-    shortDesc: '「春风一吹想起谁？」二十二岁的黑框眼镜少年，推开华语灵魂乐的门',
+    shortDesc: '「春风一吹想起谁」——二十二岁的黑框眼镜少年，推开华语灵魂乐的门',
     headline: '二十二岁的白帽少年，推开华语灵魂乐的门',
     summary:
       '2005 年 11 月，方大同推出首张个人创作大碟《Soulboy》。没有炫技式的嘶吼，只有清澈克制的假音、细腻的木吉他切分与纯正的 Neo-Soul 律动，从《春风吹》到《南音》，华语流行自此多了一种温润而自由的呼吸。',
@@ -115,12 +115,12 @@ export const ALBUMS: AlbumData[] = [
     genreLine: 'SOUL · R&B · 港乐光影浪漫经典',
     honors: ['华语音乐传媒大奖最佳 R&B 专辑', '叱咤乐坛唱作人铜奖'],
     accent: '#e0422b',
-    shortDesc: '「爱爱爱，在哪里？」从《苏丽珍》的旗袍光影到《四人游》的温柔试探',
+    shortDesc: '「爱还是会期待，我爱故我在」——从《苏丽珍》的旗袍光影到《四人游》的温柔试探',
     headline: '在旧胶片光影里，写尽人间万种爱恋',
     summary:
       '第二张专辑《爱爱爱》让更多人记住了方大同的名字。同名主打《爱爱爱》以精巧复古的节拍探讨爱的各种形态，《苏丽珍》致敬电影《花样年华》，与薛凯琪对唱的《四人游》则成为华语合唱史上最灵动克制的青春记忆。',
     featuredSong: '爱爱爱',
-    lyricQuote: '「我爱故我在，爱爱爱，在哪里？」',
+    lyricQuote: '「有一天翻开辞海找不到爱，花不开，树不摆，还是更畅快，我爱故我在。」',
     coverImg: '/albums/this-love.jpg',
     tracks: getTracks('this-love'),
     slides: [
@@ -159,7 +159,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '在哪里 记载第一个赞美\n在哪里 埋葬最后一滴泪\n我爱故我在',
+        lyric: '有一天翻开辞海找不到爱\n花不开 树不摆 还是更畅快\n爱 还是会期待 还是觉得孤单太失败\n我爱故我在',
         song: '《爱爱爱》 · THIS LOVE (2006)',
         aspect: '4/3',
       },
@@ -219,7 +219,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '我写了这首歌 是一首简单的\n不复杂也不难唱的那一种歌\n这不是那种 只剩下那合音的歌',
+        lyric: '我写了这首歌 是一首简单的\n不复杂也不难唱的那一种歌\n这不是那种 只剩下那钢琴的歌\n也不是那种 不能只是朋友的歌',
         song: '《Love Song》 · WONDERLAND (2007)',
         aspect: '4/3',
       },
@@ -279,7 +279,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '不知道 这样算好算坏\n悄悄的 远远的 或许舍不得\n至少我 还能给你一些安慰',
+        lyric: '一人留 两人疚 三人游\n悄悄的 远远的 或许舍不得\n默默的 静静的 或许很值得\n至少我们中还有人能快乐 这样就已足够了',
         song: '《三人游》 · ORANGE MOON (2008)',
         aspect: '4/3',
       },
@@ -353,7 +353,7 @@ export const ALBUMS: AlbumData[] = [
     summary:
       '经历高强度工作与气胸休养后，方大同交出了极具突破性的《15》。专辑以他 15 岁开始学吉他为题，大幅强化蓝调摇滚与现场乐队编制——《Gotta Make A Change》的粗粝、《因为你》的灵动、《昙花》的禅意与压轴七分钟史诗《好不容易》，构成了他最具生命张力的篇章。',
     featuredSong: '好不容易',
-    lyricQuote: '「好不容易，我才找到你，这一次我绝不会轻易放弃。」',
+    lyricQuote: '「因为爱的只有你，我已换了自己，我意识到好不容易，好不容易，好不容易爱到你。」',
     coverImg: '/albums/15.jpg',
     tracks: getTracks('15'),
     slides: [
@@ -390,7 +390,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '好不容易 才明白爱是什么\n如果生命是一场漫长的旅程\n谢谢你陪我走到这一刻',
+        lyric: '我在这里 带着你 很值得 一直我会爱着你\n心服的 心不舍 一切都不可思议\n因为爱的只有你 我已换了自己 我意识到\n好不容易 好不容易 好不容易 爱到你',
         song: '《好不容易》 · 15 (2011)',
         aspect: '4/3',
       },
@@ -413,7 +413,7 @@ export const ALBUMS: AlbumData[] = [
     summary:
       '《回到未来 Back to Wonderland》呼应五年前的《未来》，也是方大同在华纳时期的最后一张全创作录音室大碟。既有俏皮复古的《BB88》、轻快如风的《爱立刻》，也有诗意入骨的《千纸鹤》与温暖沉静的《关于爱的定义》。',
     featuredSong: '千纸鹤',
-    lyricQuote: '「兰亭临帖，行书如行云流水；我折一千只纸鹤，只愿你平平安安。」',
+    lyricQuote: '「千纸鹤，故事还温热，随性的我们唱起歌，我走过牧笛声轻吹着，那爱情走到这，微笑不争了。」',
     coverImg: '/albums/back-to-wonderland.jpg',
     tracks: getTracks('back-to-wonderland'),
     slides: [
@@ -449,7 +449,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '关于爱的定义 它其实没那么复杂\n就是清晨醒来 第一眼想见的微笑',
+        lyric: '要等多久 痴心像个小孩多久\n每天都在期待\n有时候 转一个弯的幸福\n才是最真的幸福',
         song: '《关于爱的定义》 · BACK TO WONDERLAND (2012)',
         aspect: '4/3',
       },
@@ -530,7 +530,7 @@ export const ALBUMS: AlbumData[] = [
     summary:
       '2016 年，方大同创立独立音乐厂牌「赋音乐 FU MUSIC」，倾尽十一年积淀推出双碟 21 首鸿篇巨制《JTW 西游记》。黑碟前卫实验（《悟空》《Flow》《很不低调》），金碟回归经典温暖（《无所谓》《味道》《听》），最终在 2017 年第 28 届台湾金曲奖一举摘下最佳国语男歌手桂冠。',
     featuredSong: '悟空',
-    lyricQuote: '「这一路西行，东方与西方不再有界限，音乐就是最好的语言。」',
+    lyricQuote: '「我们遇见，也不管你说什么语言，没有局限，歌声漫延，我用音乐来谈天。」',
     coverImg: '/albums/jtw.jpg',
     tracks: getTracks('jtw'),
     slides: [
@@ -567,8 +567,8 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '经过了八十一难 依然心怀慈悲\n西行不是为了抵达\n而是为了把好的音乐带回人间',
-        song: '《JTW 西游记》 · 赋音乐 (2016)',
+        lyric: '我们遇见 也不管你说什么语言\n没有局限 歌声漫延\n我用音乐来谈天 你再多听一遍',
+        song: '《听》 · JTW 西游记 (2016)',
         aspect: '4/3',
       },
     ],
@@ -585,12 +585,12 @@ export const ALBUMS: AlbumData[] = [
     genreLine: 'FINAL STUDIO ALBUM · 病榻之上以生命刻录的最后情书',
     honors: ['2024 年度华语乐坛最动人回归之作', '《才二十三》听哭无数华语乐迷'],
     accent: '#a9cc68',
-    shortDesc: '「时间等不了人，一转眼就过了」——病中录制的终章，温柔而坦然的告别',
+    shortDesc: '「时间等不了人，岁月眨眼就过了」——病中录制的终章，温柔而坦然的告别',
     headline: '在生命最艰难的岁月里，依然做一名梦想家',
     summary:
       '阔别八年，2024 年 10 月方大同带着第十张个人录音室专辑《梦想家 The Dreamer》归来。他在病榻之上分阶段录完这十首歌，声音虽因病痛略显沙哑，却盛满了前所未有的澄澈、幽默与生命重量。《才二十三》《回留》《江湖中人》成为他留给世界最温柔的绝响。',
     featuredSong: '才二十三',
-    lyricQuote: '「时间等不了人，生活中一转眼就过了。上一次看才二十三，现在日子没有那么简单。」',
+    lyricQuote: '「岁月眨眼就过了，瞬间就那样默默的，上一次看才二十三，现在的日子没有那么简单。」',
     coverImg: '/albums/the-dreamer.jpg',
     tracks: getTracks('the-dreamer'),
     slides: [
@@ -637,7 +637,7 @@ export const ALBUMS: AlbumData[] = [
       },
       {
         type: 'lyric-frame',
-        lyric: '上一次看才二十三\n现在的日子没有那么简单\n往事留在那 梦中回留',
+        lyric: '岁月 眨眼就过了\n瞬间 就那样默默的\n上一次看 才二十三\n现在的日子没有那么简单',
         song: '《才二十三》 · THE DREAMER (2024)',
         aspect: '4/3',
       },
