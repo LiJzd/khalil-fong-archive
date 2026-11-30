@@ -9,7 +9,14 @@ export interface AlbumTrack {
 }
 
 export type AlbumSlide =
-  | { type: 'cover-art'; src: string; aspect: string; caption: string; badge?: string }
+  | {
+      type: 'cover-art';
+      src: string;
+      aspect: string;
+      caption: string;
+      badge?: string;
+      interactiveGrid?: '3x3';
+    }
   | { type: 'tracklist' }
   | { type: 'tape-deck'; aspect: string; caption: string }
   | { type: 'lyric-frame'; lyric: string; song: string; aspect: string }
@@ -420,9 +427,10 @@ export const ALBUMS: AlbumData[] = [
       {
         type: 'cover-art',
         src: '/albums/back-to-wonderland.jpg',
-        aspect: '1/1',
+        aspect: '1000/928',
         caption: '《回到未来 Back to Wonderland》2012 九宫格官方原版封面',
         badge: '007 · BACK TO WONDERLAND (2012)',
+        interactiveGrid: '3x3',
       },
       {
         type: 'copy',

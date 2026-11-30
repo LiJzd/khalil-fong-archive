@@ -605,6 +605,279 @@ html.tape-dragging .vhs-canvas {
   pointer-events: none;
 }
 
+/* ============================================================================
+   《回到未来》3x3 True-Sliced Independent Floating Nine-Grid Cover
+   ============================================================================ */
+
+.pj-shot.is-ninegrid {
+  overflow: visible;
+  background: transparent;
+  cursor: default;
+  z-index: 3;
+}
+
+.pj-shot.is-ninegrid:hover img {
+  transform: none;
+}
+
+.ng-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  padding: 0;
+  perspective: 1150px;
+  transform-style: preserve-3d;
+}
+
+/* Crisp original ivory white grid mat at rest -> fades to deep obsidian void as tiles detach & float! */
+.ng-board::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: #f2f1ec;
+  opacity: 0.9;
+  pointer-events: none;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.ng-board.is-active::before {
+  opacity: 0.08;
+  transform: scale(0.975);
+}
+
+.ng-board.is-scattered::before {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.ng-tile {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  outline: none;
+  transform-style: preserve-3d;
+  transition: z-index 0s linear 0.12s;
+}
+
+.ng-tile.is-hovered {
+  z-index: 24;
+  transition-delay: 0s;
+}
+
+.ng-tile.is-flipped {
+  z-index: 12;
+}
+
+.ng-tile.is-flipped.is-hovered {
+  z-index: 26;
+}
+
+.ng-tile-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ng-tile-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.ng-tile.is-flipped .ng-tile-flipper {
+  transform: rotateY(180deg);
+}
+
+.ng-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ng-tile.is-hovered .ng-face {
+  box-shadow:
+    0 24px 46px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(89, 199, 191, 0.55);
+}
+
+.ng-face-front {
+  background: #ecebe6;
+}
+
+.ng-face-front img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  transition: none;
+}
+
+.ng-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.ng-tile-idx {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: 2px 6px;
+  background: rgba(10, 11, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #f6f5ee;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.ng-tile.is-hovered .ng-tile-idx,
+.ng-board.is-scattered .ng-tile-idx {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ng-face-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(89, 199, 191, 0.22), transparent 62%),
+    linear-gradient(155deg, #14191b 0%, #0b0d0f 100%);
+  border: 1px solid rgba(89, 199, 191, 0.34);
+  padding: clamp(8px, 1.2cqw, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f6f5ee;
+}
+
+.ng-back-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  color: #59c7bf;
+  letter-spacing: 0.06em;
+}
+
+.ng-back-tag {
+  color: rgba(236, 233, 225, 0.56);
+}
+
+.ng-back-song {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: max(12px, calc(16 * var(--u)));
+  color: #f8f6ef;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.ng-back-lyric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: max(10px, calc(12.2 * var(--u)));
+  line-height: 1.48;
+  color: rgba(236, 233, 225, 0.8);
+}
+
+.ng-back-play {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 1px solid rgba(89, 199, 191, 0.55);
+  background: rgba(89, 199, 191, 0.12);
+  color: #d7f5f2;
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(10.5 * var(--u)));
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ng-back-play:hover,
+.ng-back-play.is-playing {
+  background: #59c7bf;
+  color: #090b0d;
+  border-color: #59c7bf;
+}
+
+/* Minimal floating control bar pinned right below the 9-grid */
+.ng-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: auto;
+  z-index: 30;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ng-board.is-scattered + .ng-bar {
+  transform: translateY(10px);
+}
+
+.ng-bar-title {
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(11.5 * var(--u)));
+  color: rgba(236, 233, 225, 0.62);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.ng-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ng-bar-btn {
+  padding: 3px 9px;
+  background: rgba(14, 15, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(246, 245, 238, 0.85);
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(11 * var(--u)));
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ng-bar-btn:hover,
+.ng-bar-btn.is-on {
+  background: rgba(89, 199, 191, 0.22);
+  border-color: #59c7bf;
+  color: #f6f5ee;
+}
+
 /* Borderless Editorial Tracklist flowing cleanly inside the curved CRT field */
 .alb-tracklist {
   width: calc(610 * var(--u));
@@ -2013,6 +2286,10 @@ html.nw-over .nw-screen {
     min-width: 0;
     height: auto;
     margin: 0;
+  }
+
+  .pj-shot.is-ninegrid {
+    margin-bottom: 34px;
   }
 
   .alb-deck-hardware {

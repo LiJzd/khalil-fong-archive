@@ -165,14 +165,6 @@
     0.5px 0 rgba(40, 150, 255, 0.3);
 }
 
-.needle-hud-status {
-  font-family: var(--font-mono);
-  font-size: max(11px, calc(13.5 * var(--u)));
-  letter-spacing: 0.1em;
-  color: rgba(236, 233, 225, 0.8);
-  transition: color 0.18s ease;
-}
-
 .needle-hud-title {
   font-family: var(--font-display);
   font-weight: 600;

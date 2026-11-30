@@ -580,7 +580,6 @@ export class NeedleDropTransition {
   private backdropEl: HTMLDivElement;
   private canvas: HTMLCanvasElement;
   private hudEl: HTMLDivElement;
-  private hudStatusEl: HTMLDivElement;
   private hudTitleEl: HTMLDivElement;
 
   private initialized = false;
@@ -638,11 +637,8 @@ export class NeedleDropTransition {
 
     this.hudEl = document.createElement('div');
     this.hudEl.className = 'needle-curtain-hud';
-    this.hudStatusEl = document.createElement('div');
-    this.hudStatusEl.className = 'needle-hud-status';
     this.hudTitleEl = document.createElement('div');
     this.hudTitleEl.className = 'needle-hud-title';
-    this.hudEl.appendChild(this.hudStatusEl);
     this.hudEl.appendChild(this.hudTitleEl);
 
     this.curtain.appendChild(this.backdropEl);
@@ -1523,8 +1519,6 @@ export class NeedleDropTransition {
     this.waveMat.uniforms.uColor.value.copy(accentColor);
 
     this.hudTitleEl.textContent = `NO.${album.index} 《${album.title}》 · ${album.year}`;
-    this.hudStatusEl.textContent = '● CENTERING VINYL · 黑胶就位中';
-    this.hudStatusEl.style.color = 'rgba(236, 233, 225, 0.8)';
   }
 
   public async play(
@@ -1584,7 +1578,6 @@ export class NeedleDropTransition {
     let soundPlayed = false;
     let opaqueNotified = false;
     let swapped = false;
-    let hudPhase = -1;
     let swapPromise: Promise<void> | null = null;
     let spinCW = anchor ? anchor.spinAngle : -0.3;
     let lastNow = start;
@@ -1692,23 +1685,9 @@ export class NeedleDropTransition {
         this.waveMat.uniforms.uProgress.value = rippleP;
         this.stylusTipMat.emissiveIntensity = rippleP > 0 ? 1.65 * (1 - rippleP * 0.45) : 0.25;
 
-        // 8. Zero-thrash Hi-Fi HUD Readout (only writes textContent on phase transitions!)
+        // 8. Clean album title fade-in (no mechanical status telemetry)
         const hudAlpha = easeOutCubic((elapsed - 320) / 360);
         this.hudEl.style.opacity = hudAlpha.toFixed(4);
-        const nextHudPhase = elapsed >= dropSoundAtMs ? 2 : elapsed >= 680 ? 1 : 0;
-        if (nextHudPhase !== hudPhase) {
-          hudPhase = nextHudPhase;
-          if (hudPhase === 2) {
-            this.hudStatusEl.textContent = '● NEEDLE LOCKED · 33⅓ RPM · PLAY ►';
-            this.hudStatusEl.style.color = album.accent;
-          } else if (hudPhase === 1) {
-            this.hudStatusEl.textContent = '● CUEING TONEARM · 唱臂落槽中';
-            this.hudStatusEl.style.color = 'rgba(236, 233, 225, 0.84)';
-          } else {
-            this.hudStatusEl.textContent = '● CENTERING VINYL · 黑胶就位中';
-            this.hudStatusEl.style.color = 'rgba(236, 233, 225, 0.78)';
-          }
-        }
 
         if (!soundPlayed && elapsed >= dropSoundAtMs) {
           soundPlayed = true;
@@ -1786,7 +1765,6 @@ export class NeedleDropTransition {
 
     let opaqueNotified = false;
     let swapped = false;
-    let hudPhase = 0;
     let swapPromise: Promise<void> | null = null;
     let spinCW = 0.6;
     let lastNow = start;
@@ -1802,8 +1780,6 @@ export class NeedleDropTransition {
     this.curtain.style.opacity = '0';
     this.backdropEl.style.opacity = '1';
     this.hudEl.style.opacity = '0';
-    this.hudStatusEl.textContent = '● LIFTING TONEARM · 唱臂抬针中';
-    this.hudStatusEl.style.color = album.accent;
 
     return new Promise<void>((resolve) => {
       const tick = (now: number) => {
@@ -1895,21 +1871,10 @@ export class NeedleDropTransition {
         this.vinylShaderMat.uniforms.uStrobeStrength.value = strobePower * 1.7 * strobePulse;
         this.stylusTipMat.emissiveIntensity = Math.max(0.18, 1.35 * (1 - liftUp));
 
-        // Zero-thrash Hi-Fi HUD telemetry (only writes DOM on phase changes!)
+        // Clean album title fade (no mechanical status telemetry)
         const hudIn = easeOutCubic((elapsed - 100) / 240);
         const hudOut = elapsed > 940 ? Math.max(0, 1 - (elapsed - 940) / 260) : 1;
         this.hudEl.style.opacity = (hudIn * hudOut).toFixed(4);
-        const nextHudPhase = elapsed >= 760 ? 2 : elapsed >= 320 ? 1 : 0;
-        if (nextHudPhase !== hudPhase) {
-          hudPhase = nextHudPhase;
-          if (hudPhase === 2) {
-            this.hudStatusEl.textContent = '● RETURNING TO ARCHIVE · 黑胶回鞘归档';
-            this.hudStatusEl.style.color = 'rgba(236, 233, 225, 0.88)';
-          } else if (hudPhase === 1) {
-            this.hudStatusEl.textContent = '● PARKING TONEARM · 唱臂归位中';
-            this.hudStatusEl.style.color = 'rgba(236, 233, 225, 0.84)';
-          }
-        }
 
         if (!swapped && elapsed >= swapAtMs) {
           swapped = true;

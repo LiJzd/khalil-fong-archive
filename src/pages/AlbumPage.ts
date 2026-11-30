@@ -20,6 +20,7 @@ import {
 } from '../utils/tapeVisualizer';
 import { ARROW_NEXT_SVG } from '../utils/svgBrand';
 import type { CursorCaption } from '../utils/cursor';
+import { createNineGridCover, type NineGridCoverHandle } from '../components/NineGridCover';
 
 export interface AlbumPageOptions {
   container: HTMLElement;
@@ -67,6 +68,7 @@ export class AlbumPage {
   private focusCards: HTMLElement[] = [];
   private copyBlocks: HTMLElement[] = [];
   private visualizers: TapeVisController[] = [];
+  private nineGrids: NineGridCoverHandle[] = [];
   private deckMountTimers: number[] = [];
   // Live lyrics + transport deck console references right beside the tracklist
   private deckTrackTitleEl: HTMLElement | null = null;
@@ -240,6 +242,20 @@ export class AlbumPage {
       if (slide.type === 'cover-art') {
         const idx = this.zoomItems.length;
         this.zoomItems.push({ kind: 'image', src: slide.src, caption: slide.caption });
+
+        if (slide.interactiveGrid === '3x3') {
+          const grid = createNineGridCover({
+            album: a,
+            caption: slide.caption,
+            cursor: this.opts.cursor,
+            isDragMoved: () => this.dragMoved,
+            onOpenZoom: () => this.openZoom(idx),
+          });
+          this.nineGrids.push(grid);
+          this.focusCards.push(grid.element);
+          this.trackEl.appendChild(grid.element);
+          return;
+        }
 
         const fig = document.createElement('figure');
         fig.className = 'pj-shot';
@@ -956,6 +972,7 @@ export class AlbumPage {
     this.deckMountTimers.forEach((id) => window.clearTimeout(id));
     this.deckMountTimers = [];
     this.visualizers.forEach((v) => v.pause());
+    this.nineGrids.forEach((g) => g.pause());
     this.zoomVis?.pause();
   }
 
@@ -969,6 +986,8 @@ export class AlbumPage {
     this.unsubscribeAudio();
     this.closeZoom();
     this.visualizers.forEach((v) => v.destroy());
+    this.nineGrids.forEach((g) => g.destroy());
+    this.nineGrids = [];
     this.opts.cursor.hide();
     this.root.remove();
   }
